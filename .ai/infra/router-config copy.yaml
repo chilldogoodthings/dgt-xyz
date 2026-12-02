@@ -1,0 +1,45 @@
+model_list:
+  # TIER 1: Simple/Fast Model (Direct to DeepSeek Official API)
+  - model_name: dgt-base-model
+    litellm_params:
+      model: deepseek/deepseek-chat
+      api_key: os.environ/DEEPSEEK_API_KEY
+      api_base: "https://api.deepseek.com/v1" # Hardcoded boundary
+
+  # TIER 2: Architectural/Heavy Model (Direct to Moonshot API)
+  - model_name: dgt-arch-model
+    litellm_params:
+      model: moonshot/kimi-k2.6
+      api_key: os.environ/MOONSHOT_API_KEY
+      api_base: "https://api.moonshot.ai/v1" # Hardcoded boundary
+      extra_body:
+        thinking: { "enabled": true }
+
+  # THE ROUTER: Roo Code targets this for GitHub issues / code text
+  - model_name: dgt-smart-coder
+    litellm_params:
+      model: auto_router/complexity_router
+      complexity_router_config:
+        tiers:
+          SIMPLE: dgt-base-model
+          MEDIUM: dgt-base-model
+          REASONING: dgt-arch-model
+          COMPLEX: dgt-arch-model
+        complexity_router_default_model: dgt-base-model
+        # More aggressive routing to Kimi for code/reasoning tasks
+        medium_threshold: 0.22
+        reasoning_threshold: 0.40
+        # Optional: boost code-related signals
+        signal_weights:
+          code: 1.5
+
+  # THE IMAGE GENERATOR: Sent exclusively to DeepInfra
+  - model_name: flux-direct
+    litellm_params:
+      model: deepinfra/black-forest-labs/FLUX-1-dev
+      api_key: os.environ/DEEPINFRA_API_KEY
+      api_base: "https://api.deepinfra.com/v1/openai" # Hardcoded boundary
+
+# THE ISOLATED INTERCEPTOR
+router_settings:
+  image_model: "flux-direct" # ONLY intercepts /v1/images/generations payloads
