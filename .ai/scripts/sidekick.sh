@@ -53,7 +53,9 @@ fi
 
 # 5. Start the proxy in the background
 # Removed --log_level as it is no longer a valid CLI argument
-nohup litellm --config "$CONFIG" --port $PORT --num_workers 4 > "$LOG" 2>&1 &
+# Added --detailed_debug for better visibility into routing, spend, and errors
+nohup litellm --config "$CONFIG" --port $PORT --num_workers 4 --detailed_debug > "$LOG" 2>&1 &
+#nohup litellm --config "$CONFIG" --port $PORT --num_workers 4 > "$LOG" 2>&1 &
 
 # 6. Wait and Verify
 sleep 3

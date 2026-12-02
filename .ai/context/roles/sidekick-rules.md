@@ -23,7 +23,6 @@ A **Session** is defined as a single, continuous task cycle initiated by a speci
 The moment the Agent is asked to work on an issue:
 
 **GitHub-First State Refresh (Mandatory – Single Source of Truth):**
-The very first action in any session (before any folder checks, turn discovery, or task execution) **MUST** be to execute the full GitHub retrieval protocol defined in Section 9 below. Capture `CURRENT_GITHUB_STATUS` from the live GitHub Project board. This value overrides all local turn folders and becomes the authoritative status for the entire session. All subsequent logic (turn creation, metadata naming, logging tags, and DoD selection) must use this live status.
 
 1. **Issue Folder Verification & Structure:**
    Check if a folder for the specific issue exists `product/issues/<type>-<number>`. (e.g., `product/issues//story-42/`)
@@ -63,10 +62,8 @@ product/issues/story-42/
 6. **Task Execution:** Perform the specific technical work defined by the GitHub issue (Title, Body, Definition of Done, and Acceptance Criteria).
 
    - **File Creation Whitelist Constraint:** You are strictly forbidden from creating management, meta-tracking, or checklist files (e.g., todo lists, play-by-plays, or internal task files) that do not directly contribute to the issue's end product. Every file you create must fall strictly into one of two categories:
-
    1. **Protocol Artifacts:** Only the specific logging, metadata snapshot, or archival files explicitly mandated by the text of `sidekick-rules.md` and `transition-logic.md`.
    2. **Issue Deliverables:** Technical code, assets, or documentation files explicitly required to fulfill the GitHub issue body's Acceptance Criteria or Description.
-
    - **Kanban Column Transitions:** When updating the issue status on the GitHub Project board to fulfill the Definition of Done (DoD), you should execute transitions **optimistically** using the hardcoded mappings in the **GitHub Project Kanban Transitions (Zero-Discovery Protocol)** first. After execution, always validate that the target status was successfully achieved and no errors occurred. If the initial update fails (e.g., due to a global node error), you are permitted to run necessary fallback discovery commands (`gh project view` or `gh project field-list`) to locate the updated IDs and attempt to complete the transition.
 
      Follow these strict protocols based on the outcome:
